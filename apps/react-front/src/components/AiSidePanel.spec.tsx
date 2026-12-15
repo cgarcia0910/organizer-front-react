@@ -23,9 +23,7 @@ describe('AiSidePanel', () => {
     expect(
       screen.getByRole('button', { name: 'Cerrar asistente' }),
     ).toBeTruthy();
-    expect(
-      screen.getByText('El asistente estará disponible próximamente.'),
-    ).toBeTruthy();
+    expect(screen.getByPlaceholderText('Escribe un mensaje...')).toBeTruthy();
   });
 
   it('no se renderiza cuando está cerrado', () => {

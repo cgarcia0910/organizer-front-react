@@ -72,6 +72,7 @@
   "workspaces": [
     "apps/*",
     "libs/auth/*",
-    "libs/academic-offer/*"
+    "libs/academic-offer/*",
+    "libs/shared/*"
   ]
 }

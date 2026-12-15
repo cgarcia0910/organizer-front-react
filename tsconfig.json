@@ -17,6 +17,9 @@
     },
     {
       "path": "./libs/academic-offer/teacher-crud-feature"
+    },
+    {
+      "path": "./libs/shared/ai"
     }
   ]
 }

@@ -5,6 +5,8 @@ import { Box, IconButton, Stack, Typography } from '@mui/material';
 
 import CloseIcon from '@mui/icons-material/Close';
 
+import { AiChat } from '@react-front/ai';
+
 interface AiSidePanelProps {
   open: boolean;
   onClose: () => void;
@@ -104,10 +106,16 @@ export function AiSidePanel({ open, onClose }: AiSidePanelProps) {
         </IconButton>
       </Stack>
 
-      <Box sx={{ p: 2, flex: 1, overflow: 'auto' }}>
-        <Typography variant="body2" color="text.secondary">
-          El asistente estará disponible próximamente.
-        </Typography>
+      <Box
+        sx={{
+          p: 2,
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <AiChat />
       </Box>
     </Box>
   );
