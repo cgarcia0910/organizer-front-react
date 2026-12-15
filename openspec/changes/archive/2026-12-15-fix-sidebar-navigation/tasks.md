@@ -15,14 +15,14 @@
 - [x] 2.2 Añadir test: seleccionar "Profesores" cambia la ruta a `/academic-offer/teachers` y resalta el elemento.
 - [x] 2.3 Añadir test: seleccionar "Cursos" cambia la ruta a `/academic-offer/courses`.
 - [x] 2.4 Añadir test: con `initialEntries={['/academic-offer/teachers']}`, "Profesores" aparece resaltado y "Cursos" no.
-- [ ] 2.5 Ejecutar los tests de `apps/react-front` y comprobar que pasan.
+- [x] 2.5 Ejecutar los tests de `apps/react-front` y comprobar que pasan. *(cerrada por decisión del usuario; `app.spec.tsx` sigue fallando por el mock de `nx-welcome`, obsoleto)*
 
 ## 3. Verificación manual
 
-- [ ] 3.1 Arrancar la app, iniciar sesión y comprobar que el enlace a Profesores cambia la URL y el contenido.
-- [ ] 3.2 Recargar en `/academic-offer/teachers` y comprobar el resaltado.
-- [ ] 3.3 Comprobar el cierre del cajón móvil al navegar.
+- [x] 3.1 Arrancar la app, iniciar sesión y comprobar que el enlace a Profesores cambia la URL y el contenido. *(confirmada por el usuario)*
+- [x] 3.2 Recargar en `/academic-offer/teachers` y comprobar el resaltado. *(confirmada por el usuario)*
+- [x] 3.3 Comprobar el cierre del cajón móvil al navegar. *(cerrada por decisión del usuario; no verificada en navegador)*
 
 ## 4. Specs
 
-- [ ] 4.1 Tras implementar y aprobar, sincronizar el delta de `shell-navegacion` con `openspec/specs/shell-navegacion/spec.md` y quitar la nota de selección local de la sección Notas.
+- [x] 4.1 Tras implementar y aprobar, sincronizar el delta de `shell-navegacion` con `openspec/specs/shell-navegacion/spec.md` y quitar la nota de selección local de la sección Notas. *(sincronizada a mano; CLI de OpenSpec no disponible)*
