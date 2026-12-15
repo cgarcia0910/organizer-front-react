@@ -1,6 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AiSidePanel } from './AiSidePanel';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
+
+function renderPanel(ui: ReactElement) {
+  const client = new QueryClient();
+  return render(
+    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
+  );
+}
 
 function panel() {
   return document.querySelector('aside') as HTMLElement;
@@ -17,7 +26,7 @@ function pointer(target: EventTarget, type: string, clientY: number) {
 
 describe('AiSidePanel', () => {
   it('muestra el título y el aspa cuando está abierto', () => {
-    render(<AiSidePanel open onClose={vi.fn()} />);
+    renderPanel(<AiSidePanel open onClose={vi.fn()} />);
 
     expect(screen.getByText('Asistente')).toBeTruthy();
     expect(
@@ -27,7 +36,7 @@ describe('AiSidePanel', () => {
   });
 
   it('no se renderiza cuando está cerrado', () => {
-    render(<AiSidePanel open={false} onClose={vi.fn()} />);
+    renderPanel(<AiSidePanel open={false} onClose={vi.fn()} />);
 
     expect(screen.queryByText('Asistente')).toBeNull();
     expect(document.querySelector('aside')).toBeNull();
@@ -35,7 +44,7 @@ describe('AiSidePanel', () => {
 
   it('el aspa llama a onClose', () => {
     const onClose = vi.fn();
-    render(<AiSidePanel open onClose={onClose} />);
+    renderPanel(<AiSidePanel open onClose={onClose} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar asistente' }));
 
@@ -43,13 +52,13 @@ describe('AiSidePanel', () => {
   });
 
   it('empieza con el 25% del alto de la ventana', () => {
-    render(<AiSidePanel open onClose={vi.fn()} />);
+    renderPanel(<AiSidePanel open onClose={vi.fn()} />);
 
     expect(height()).toBe(Math.round(window.innerHeight * 0.25));
   });
 
   it('arrastrar hacia arriba amplía el panel', () => {
-    render(<AiSidePanel open onClose={vi.fn()} />);
+    renderPanel(<AiSidePanel open onClose={vi.fn()} />);
     const start = height();
     const bar = screen.getByRole('separator', {
       name: 'Redimensionar asistente',
@@ -63,7 +72,7 @@ describe('AiSidePanel', () => {
   });
 
   it('arrastrar hacia abajo no baja de 120 px', () => {
-    render(<AiSidePanel open onClose={vi.fn()} />);
+    renderPanel(<AiSidePanel open onClose={vi.fn()} />);
     const bar = screen.getByRole('separator', {
       name: 'Redimensionar asistente',
     });
@@ -76,7 +85,7 @@ describe('AiSidePanel', () => {
   });
 
   it('arrastrar hacia arriba no supera el 80% de la ventana', () => {
-    render(<AiSidePanel open onClose={vi.fn()} />);
+    renderPanel(<AiSidePanel open onClose={vi.fn()} />);
     const bar = screen.getByRole('separator', {
       name: 'Redimensionar asistente',
     });
@@ -89,7 +98,7 @@ describe('AiSidePanel', () => {
   });
 
   it('mover el puntero sin pulsar no redimensiona', () => {
-    render(<AiSidePanel open onClose={vi.fn()} />);
+    renderPanel(<AiSidePanel open onClose={vi.fn()} />);
     const start = height();
 
     pointer(window, 'pointermove', 0);

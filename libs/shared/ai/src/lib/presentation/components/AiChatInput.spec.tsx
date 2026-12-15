@@ -70,14 +70,14 @@ describe('AiChatInput', () => {
 
   it('muestra un chip por adjunto y permite quitarlo', () => {
     const { onRemoveAttachment } = renderInput({
-      attachments: [{ id: 'a1', name: 'datos.csv' }],
+      attachments: [{ id: 'a1', name: 'datos.csv', status: 'done' }],
     });
 
-    expect(screen.getByText('datos.csv')).toBeTruthy();
+    expect(screen.getByText('datos.csv · subido')).toBeTruthy();
 
     // El borrado del chip de MUI es el icono con la clase MuiChip-deleteIcon.
     const chip = screen
-      .getByText('datos.csv')
+      .getByText('datos.csv · subido')
       .closest('.MuiChip-root') as HTMLElement;
     fireEvent.click(chip.querySelector('.MuiChip-deleteIcon') as Element);
 

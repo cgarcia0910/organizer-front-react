@@ -1,15 +1,32 @@
 import { useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 
-import { Box, Chip, IconButton, Paper, Stack, TextField } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Chip,
+  IconButton,
+  Paper,
+  Stack,
+  TextField,
+} from '@mui/material';
 
 import AddIcon from '@mui/icons-material/Add';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 
+export type AiAttachmentStatus = 'uploading' | 'done' | 'error';
+
 export interface AiAttachment {
   id: string;
   name: string;
+  status: AiAttachmentStatus;
 }
+
+const STATUS_LABEL: Record<AiAttachmentStatus, string> = {
+  uploading: 'subiendo…',
+  done: 'subido',
+  error: 'error',
+};
 
 interface AiChatInputProps {
   value: string;
@@ -18,6 +35,8 @@ interface AiChatInputProps {
   attachments: AiAttachment[];
   onAddFiles: (files: File[]) => void;
   onRemoveAttachment: (id: string) => void;
+  error?: string | null;
+  onDismissError?: () => void;
 }
 
 export function AiChatInput({
@@ -27,6 +46,8 @@ export function AiChatInput({
   attachments,
   onAddFiles,
   onRemoveAttachment,
+  error,
+  onDismissError,
 }: AiChatInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canSend = value.trim().length > 0;
@@ -49,6 +70,12 @@ export function AiChatInput({
         p: 1.5,
       }}
     >
+      {error && (
+        <Alert severity="error" onClose={onDismissError} sx={{ mb: 1 }}>
+          {error}
+        </Alert>
+      )}
+
       {attachments.length > 0 && (
         <Stack
           direction="row"
@@ -58,8 +85,10 @@ export function AiChatInput({
           {attachments.map((file) => (
             <Chip
               key={file.id}
-              label={file.name}
+              label={`${file.name} · ${STATUS_LABEL[file.status]}`}
               size="small"
+              color={file.status === 'error' ? 'error' : 'default'}
+              variant="outlined"
               onDelete={() => onRemoveAttachment(file.id)}
             />
           ))}
