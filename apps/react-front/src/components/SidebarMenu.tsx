@@ -1,4 +1,5 @@
 import { Dispatch, SetStateAction, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import {
   Typography,
@@ -28,12 +29,15 @@ const DRAWER_WIDTH = 250;
 
 export function SidebarMenu({ mobileOpen, setMobileOpen }: SidebarMenuProps) {
   const [academicOpen, setAcademicOpen] = useState(true);
-  const [activeSection, setActiveSection] = useState('Cursos');
-  // const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  // Cambiar sección
-  const handleNavigation = (section: string) => {
-    setActiveSection(section);
+  const isCourses = pathname.startsWith('/academic-offer/courses');
+  const isTeachers = pathname.startsWith('/academic-offer/teachers');
+
+  // Navegar a una ruta y cerrar el menú móvil
+  const handleNavigation = (path: string) => {
+    navigate(path);
     setMobileOpen(false);
   };
   const drawerContent = (
@@ -52,10 +56,7 @@ export function SidebarMenu({ mobileOpen, setMobileOpen }: SidebarMenuProps) {
 
       <List>
         {/* DASHBOARD */}
-        <ListItemButton
-          selected={activeSection === 'Dashboard'}
-          onClick={() => handleNavigation('Dashboard')}
-        >
+        <ListItemButton>
           <ListItemIcon>
             <DashboardIcon />
           </ListItemIcon>
@@ -80,8 +81,8 @@ export function SidebarMenu({ mobileOpen, setMobileOpen }: SidebarMenuProps) {
             {/* CURSOS */}
             <ListItemButton
               sx={{ pl: 5 }}
-              selected={activeSection === 'Cursos'}
-              onClick={() => handleNavigation('Cursos')}
+              selected={isCourses}
+              onClick={() => handleNavigation('/academic-offer/courses')}
             >
               <ListItemText primary="Cursos" />
             </ListItemButton>
@@ -89,8 +90,8 @@ export function SidebarMenu({ mobileOpen, setMobileOpen }: SidebarMenuProps) {
             {/* PROFESORES */}
             <ListItemButton
               sx={{ pl: 5 }}
-              selected={activeSection === 'Profesores'}
-              onClick={() => handleNavigation('Profesores')}
+              selected={isTeachers}
+              onClick={() => handleNavigation('/academic-offer/teachers')}
             >
               <ListItemIcon sx={{ minWidth: 35 }}>
                 <PeopleIcon fontSize="small" />
@@ -104,10 +105,7 @@ export function SidebarMenu({ mobileOpen, setMobileOpen }: SidebarMenuProps) {
         <Divider sx={{ my: 2 }} />
 
         {/* CONFIGURACIÓN */}
-        <ListItemButton
-          selected={activeSection === 'Configuración'}
-          onClick={() => handleNavigation('Configuración')}
-        >
+        <ListItemButton>
           <ListItemIcon>
             <SettingsIcon />
           </ListItemIcon>

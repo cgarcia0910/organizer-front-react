@@ -57,7 +57,32 @@ export function TeachersTable({
           noResultsOverlayLabel: 'No se encontraron resultados',
           toolbarColumns: 'Columnas',
         }}
-        sx={{ border: 0 }}
+        sx={{
+          border: 0,
+
+          '& .MuiDataGrid-columnHeaders': {
+            bgcolor: 'action.hover',
+            fontWeight: 600,
+          },
+
+          '& .MuiDataGrid-columnHeaderTitle': {
+            fontWeight: 600,
+          },
+
+          '& .MuiDataGrid-cell': {
+            display: 'flex',
+            alignItems: 'center',
+          },
+
+          '& .MuiDataGrid-row:hover': {
+            bgcolor: 'action.hover',
+          },
+
+          '& .MuiDataGrid-footerContainer': {
+            borderTop: '1px solid',
+            borderColor: 'divider',
+          },
+        }}
       />
     </Paper>
   );
