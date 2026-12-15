@@ -65,7 +65,14 @@ export function TeachersPage() {
         onEdit={onEdit}
       />
 
-      <Drawer anchor="right" open={open} onClose={() => setOpen(false)}>
+      <Drawer
+        anchor="right"
+        open={open}
+        onClose={() => setOpen(false)}
+        slotProps={{
+          paper: { sx: { top: '64px', height: 'calc(100% - 64px)' } },
+        }}
+      >
         {/* La key separa alta y edición de distintas filas: el formulario se reinicia al cambiar. */}
         <NewEditTeacherForm
           key={editingTeacher?.id ?? 'new'}

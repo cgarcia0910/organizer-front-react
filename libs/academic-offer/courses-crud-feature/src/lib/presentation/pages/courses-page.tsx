@@ -79,7 +79,14 @@ export function CoursesPage() {
         onEdit={onEdit}
         onDelete={onDelete}
       ></CoursesTable>
-      <Drawer anchor="right" open={open} onClose={() => setOpen(false)}>
+      <Drawer
+        anchor="right"
+        open={open}
+        onClose={() => setOpen(false)}
+        slotProps={{
+          paper: { sx: { top: '64px', height: 'calc(100% - 64px)' } },
+        }}
+      >
         <NewEditCourseForm
           onClose={() => setOpen(false)}
           course={editingCourse}
