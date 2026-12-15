@@ -8,7 +8,11 @@ function LocationProbe() {
   return <div data-testid="pathname">{pathname}</div>;
 }
 
-function renderMenu(route: string, setMobileOpen = vi.fn()) {
+function renderMenu(
+  route: string,
+  setMobileOpen = vi.fn(),
+  onOpenAi = vi.fn(),
+) {
   render(
     <MemoryRouter initialEntries={[route]}>
       <Routes>
@@ -16,7 +20,11 @@ function renderMenu(route: string, setMobileOpen = vi.fn()) {
           path="*"
           element={
             <>
-              <SidebarMenu mobileOpen={false} setMobileOpen={setMobileOpen} />
+              <SidebarMenu
+                mobileOpen={false}
+                setMobileOpen={setMobileOpen}
+                onOpenAi={onOpenAi}
+              />
               <LocationProbe />
             </>
           }
@@ -58,6 +66,16 @@ describe('SidebarMenu', () => {
 
     expect(item('Profesores').classList.contains('Mui-selected')).toBe(true);
     expect(item('Cursos').classList.contains('Mui-selected')).toBe(false);
+  });
+
+  it('"Abrir AI" llama a onOpenAi sin navegar', () => {
+    const onOpenAi = vi.fn();
+    renderMenu('/academic-offer/courses', vi.fn(), onOpenAi);
+
+    fireEvent.click(item('Abrir AI'));
+
+    expect(onOpenAi).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('pathname').textContent).toBe('/academic-offer/courses');
   });
 
   it('no navega desde Configuración', () => {
