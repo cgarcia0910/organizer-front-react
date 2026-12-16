@@ -69,7 +69,6 @@ export function useThread(threadId?: string) {
   });
 
   const addMessage = (message: AiMessage) => {
-    console.log(message)
     queryClient.setQueryData<AiMessage[]>(queryKey, (previous = []) =>
       appendUnique(previous, message),
     );

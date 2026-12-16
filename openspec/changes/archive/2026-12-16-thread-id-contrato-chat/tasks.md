@@ -33,4 +33,4 @@
 
 ## 6. Specs
 
-- [ ] 6.1 Tras aprobar y archivar, fusionar el delta de `asistente-ia` en `openspec/specs/asistente-ia/spec.md`.
+- [x] 6.1 Tras aprobar y archivar, fusionar el delta de `asistente-ia` en `openspec/specs/asistente-ia/spec.md`.
