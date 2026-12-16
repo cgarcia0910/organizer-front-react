@@ -8,7 +8,7 @@ export function useSendText(threadId?: string) {
 
   return useMutation({
     mutationFn: (content: string) =>
-      postJson('/ai/chat', { threadId, content }),
+      postJson('/ai/chat', { threadId, message: content }),
     onSuccess: (message) => addMessage(message),
   });
 }

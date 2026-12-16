@@ -48,7 +48,7 @@ describe('useSendText', () => {
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body as string)).toEqual({
       threadId: 't1',
-      content: 'Hola',
+      message: 'Hola',
     });
   });
 
