@@ -8,10 +8,10 @@ import { useThread } from './useThread';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('useSendConfirmation', () => {
-  it('hace POST a /ai/chat/confirm con threadId y confirmation', async () => {
+  it('hace POST a /ai/chat/confirm, no añade mensajes y devuelve el resultado', async () => {
     const fetchMock = vi.fn(
       async () =>
-        new Response(JSON.stringify({ id: 'c1', role: 'user', text: 'Sí' }), {
+        new Response(JSON.stringify({ approved: true, thread_id: 't1' }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         }),
@@ -28,8 +28,10 @@ describe('useSendConfirmation', () => {
       { wrapper },
     );
 
+    let approved: boolean | undefined;
     await act(async () => {
-      await result.current.send.mutateAsync('Sí');
+      const reply = await result.current.send.mutateAsync('Sí');
+      approved = reply.approved;
     });
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [
@@ -41,10 +43,7 @@ describe('useSendConfirmation', () => {
       threadId: 't1',
       confirmation: 'Sí',
     });
-    await waitFor(() =>
-      expect(result.current.thread.data).toEqual([
-        { id: 'c1', role: 'user', text: 'Sí' },
-      ]),
-    );
+    expect(approved).toBe(true);
+    await waitFor(() => expect(result.current.thread.data).toEqual([]));
   });
 });

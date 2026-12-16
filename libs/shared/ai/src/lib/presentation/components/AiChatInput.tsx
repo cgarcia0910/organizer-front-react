@@ -37,6 +37,7 @@ interface AiChatInputProps {
   onRemoveAttachment: (id: string) => void;
   error?: string | null;
   onDismissError?: () => void;
+  disabled?: boolean;
 }
 
 export function AiChatInput({
@@ -48,9 +49,10 @@ export function AiChatInput({
   onRemoveAttachment,
   error,
   onDismissError,
+  disabled = false,
 }: AiChatInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const canSend = value.trim().length > 0;
+  const canSend = value.trim().length > 0 && !disabled;
 
   // Enter envía; Shift+Enter inserta salto de línea.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -119,6 +121,7 @@ export function AiChatInput({
         <IconButton
           aria-label="Añadir ficheros al contexto"
           onClick={() => fileInputRef.current?.click()}
+          disabled={disabled}
           size="small"
         >
           <AddIcon />

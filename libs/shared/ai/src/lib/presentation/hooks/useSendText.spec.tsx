@@ -7,33 +7,44 @@ import { useThread } from './useThread';
 
 afterEach(() => vi.unstubAllGlobals());
 
-function setup(threadId?: string) {
+function setup(threadId?: string, onThreadId?: (id: string) => void) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false } },
   });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const hook = renderHook(
-    () => ({ send: useSendText(threadId), thread: useThread(threadId) }),
+  return renderHook(
+    () => ({
+      send: useSendText(threadId, { onThreadId }),
+      thread: useThread(threadId),
+    }),
     { wrapper },
   );
-  return hook;
 }
 
+function stubReply(body: unknown, status = 200) {
+  const fetchMock = vi.fn(
+    async () =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+const reply = {
+  thread_id: 't1',
+  status: 'completed',
+  message: 'Respuesta',
+  pending_action: null,
+};
+
 describe('useSendText', () => {
-  it('hace POST a /ai/chat con el texto y el threadId', async () => {
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({ id: 'm1', role: 'agent', text: 'Respuesta' }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-    );
-    vi.stubGlobal('fetch', fetchMock);
+  it('hace POST a /ai/chat con threadId y message', async () => {
+    const fetchMock = stubReply(reply);
     const { result } = setup('t1');
 
     await act(async () => {
@@ -52,38 +63,37 @@ describe('useSendText', () => {
     });
   });
 
-  it('añade al hilo el mensaje devuelto por el servidor', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        async () =>
-          new Response(
-            JSON.stringify({ id: 'm1', role: 'agent', text: 'Respuesta' }),
-            {
-              status: 200,
-              headers: { 'Content-Type': 'application/json' },
-            },
-          ),
-      ),
-    );
+  it('mapea la respuesta del contrato a un mensaje del agente', async () => {
+    stubReply(reply);
     const { result } = setup('t1');
 
     await act(async () => {
       await result.current.send.mutateAsync('Hola');
     });
 
-    await waitFor(() =>
-      expect(result.current.thread.data).toEqual([
-        { id: 'm1', role: 'agent', text: 'Respuesta' },
-      ]),
-    );
+    await waitFor(() => {
+      expect(result.current.thread.data).toHaveLength(1);
+      expect(result.current.thread.data[0]).toMatchObject({
+        role: 'agent',
+        text: 'Respuesta',
+      });
+    });
+  });
+
+  it('avisa del hilo cuando el servidor devuelve un thread_id distinto', async () => {
+    stubReply({ ...reply, thread_id: 't9' });
+    const onThreadId = vi.fn();
+    const { result } = setup(undefined, onThreadId);
+
+    await act(async () => {
+      await result.current.send.mutateAsync('Hola');
+    });
+
+    expect(onThreadId).toHaveBeenCalledWith('t9');
   });
 
   it('una respuesta de error deja la mutación en error y no añade mensajes', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('', { status: 500 })),
-    );
+    stubReply('', 500);
     const { result } = setup('t1');
 
     await act(async () => {

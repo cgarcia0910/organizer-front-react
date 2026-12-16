@@ -1,18 +1,28 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { postForm } from './aiRequest';
-import { useThread } from './useThread';
+import { toChatReply } from './aiContract';
+import type { ChatReplyDto } from './aiContract';
+import { AI_CHAT_MUTATION_KEY } from './useSendText';
+import { receiveReply } from './useThread';
+import type { ThreadOptions } from './useThread';
 
-export function useSendAttachment(threadId?: string) {
-  const { addMessage } = useThread(threadId);
+export function useSendAttachment(threadId?: string, options?: ThreadOptions) {
+  const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: AI_CHAT_MUTATION_KEY,
     mutationFn: (file: File) => {
       const form = new FormData();
       form.append('file', file);
       if (threadId) form.append('threadId', threadId);
-      return postForm('/ai/chat/upload', form);
+      return postForm<ChatReplyDto, ReturnType<typeof toChatReply>>(
+        '/ai/chat/upload',
+        form,
+        toChatReply,
+      );
     },
-    onSuccess: (message) => addMessage(message),
+    onSuccess: (reply) =>
+      receiveReply(queryClient, threadId, reply, options?.onThreadId),
   });
 }

@@ -8,15 +8,17 @@ import { useThread } from './useThread';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('useSendAttachment', () => {
-  it('hace POST a /ai/chat/upload con el fichero en el campo file', async () => {
+  it('hace POST a /ai/chat/upload con el fichero y el threadId, y añade la respuesta', async () => {
     const fetchMock = vi.fn(
       async () =>
         new Response(
-          JSON.stringify({ id: 'f1', role: 'user', text: 'datos.csv' }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
+          JSON.stringify({
+            thread_id: 't1',
+            status: 'completed',
+            message: 'Imagen procesada.',
+            pending_action: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
         ),
     );
     vi.stubGlobal('fetch', fetchMock);
@@ -30,8 +32,8 @@ describe('useSendAttachment', () => {
       () => ({ send: useSendAttachment('t1'), thread: useThread('t1') }),
       { wrapper },
     );
-    const file = new File(['a;b'], 'datos.csv', { type: 'text/csv' });
 
+    const file = new File(['x'], 'datos.csv', { type: 'text/csv' });
     await act(async () => {
       await result.current.send.mutateAsync(file);
     });
@@ -45,9 +47,10 @@ describe('useSendAttachment', () => {
     const form = init.body as FormData;
     expect(form.get('file')).toBeInstanceOf(File);
     expect(form.get('threadId')).toBe('t1');
+
     await waitFor(() =>
       expect(result.current.thread.data).toEqual([
-        { id: 'f1', role: 'user', text: 'datos.csv' },
+        expect.objectContaining({ role: 'agent', text: 'Imagen procesada.' }),
       ]),
     );
   });

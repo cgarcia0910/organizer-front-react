@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 
 import { Box } from '@mui/material';
+import { useIsMutating } from '@tanstack/react-query';
 
 import { useSendAttachment } from '../hooks/useSendAttachment';
-import { useSendText } from '../hooks/useSendText';
+import { AI_CHAT_MUTATION_KEY, useSendText } from '../hooks/useSendText';
 import { useThread } from '../hooks/useThread';
 import type { AiMessage } from '../../domain/entities/ai-message';
 import { AiAgentMessage } from './AiAgentMessage';
@@ -16,10 +17,18 @@ interface AiChatProps {
   threadId?: string;
 }
 
-export function AiChat({ threadId }: AiChatProps) {
+export function AiChat({ threadId: initialThreadId }: AiChatProps) {
+  // El hilo lo fija el servidor en la primera respuesta.
+  const [threadId, setThreadId] = useState(initialThreadId);
   const { data: messages, addMessage, updateMessage } = useThread(threadId);
-  const sendText = useSendText(threadId);
-  const sendAttachment = useSendAttachment(threadId);
+  const threadOptions = { onThreadId: setThreadId };
+  const sendText = useSendText(threadId, threadOptions);
+  const sendAttachment = useSendAttachment(threadId, threadOptions);
+
+  // Sin hilo, dos primeras peticiones podrían crear dos hilos: se espera a la
+  // primera respuesta antes de enviar o subir otra cosa.
+  const busy = useIsMutating({ mutationKey: AI_CHAT_MUTATION_KEY }) > 0;
+  const blocked = threadId === undefined && busy;
 
   const [draft, setDraft] = useState('');
   const [attachments, setAttachments] = useState<AiAttachment[]>([]);
@@ -33,7 +42,7 @@ export function AiChat({ threadId }: AiChatProps) {
 
   const handleSend = () => {
     const text = draft.trim();
-    if (!text) return;
+    if (!text || blocked) return;
 
     // El globo del usuario aparece al instante; la respuesta del servidor
     // se añade en onSuccess del hook.
@@ -57,6 +66,7 @@ export function AiChat({ threadId }: AiChatProps) {
     );
 
   const handleAddFiles = (files: File[]) => {
+    if (blocked) return;
     files.forEach((file) => {
       const id = newId('att-');
       setAttachments((prev) => [
@@ -118,6 +128,7 @@ export function AiChat({ threadId }: AiChatProps) {
           attachments={attachments}
           onAddFiles={handleAddFiles}
           onRemoveAttachment={handleRemoveAttachment}
+          disabled={blocked}
           error={error}
           onDismissError={() => setError(null)}
         />

@@ -41,7 +41,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('AiChat', () => {
   it('el globo del usuario aparece al instante y el campo se vacía al responder', async () => {
-    stubServer(200, { id: 'srv-1', role: 'agent', text: 'Respuesta' });
+    stubServer(200, {
+      thread_id: 't1',
+      status: 'completed',
+      message: 'Respuesta',
+      pending_action: null,
+    });
     renderChat();
 
     fireEvent.change(input(), { target: { value: 'Hola' } });
@@ -52,7 +57,12 @@ describe('AiChat', () => {
   });
 
   it('hace POST a /ai/chat con el texto', async () => {
-    stubServer(200, { id: 'srv-1', role: 'agent', text: 'Respuesta' });
+    stubServer(200, {
+      thread_id: 't1',
+      status: 'completed',
+      message: 'Respuesta',
+      pending_action: null,
+    });
     renderChat();
 
     fireEvent.change(input(), { target: { value: 'Desde Enter' } });
@@ -68,9 +78,10 @@ describe('AiChat', () => {
 
   it('la respuesta del servidor aparece en la lista', async () => {
     stubServer(200, {
-      id: 'srv-1',
-      role: 'agent',
-      text: 'Respuesta del agente',
+      thread_id: 't1',
+      status: 'completed',
+      message: 'Respuesta del agente',
+      pending_action: null,
     });
     renderChat();
 
@@ -106,7 +117,12 @@ describe('AiChat', () => {
   });
 
   it('subir un fichero llama a /ai/chat/upload y el chip pasa a subido', async () => {
-    stubServer(200, { id: 'f1', role: 'user', text: 'notas.txt' });
+    stubServer(200, {
+      thread_id: 't1',
+      status: 'completed',
+      message: 'Recibido',
+      pending_action: null,
+    });
     renderChat();
 
     const file = new File(['x'], 'notas.txt', { type: 'text/plain' });
@@ -135,5 +151,68 @@ describe('AiChat', () => {
 
     expect(await screen.findByText('malo.txt · error')).toBeTruthy();
     expect(await screen.findByText(/Error 500/)).toBeTruthy();
+  });
+});
+
+describe('AiChat con hilo', () => {
+  it('el segundo envío incluye el threadId recibido en la primera respuesta', async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            thread_id: 't1',
+            status: 'completed',
+            message: 'Hola, ¿en qué puedo ayudarte?',
+            pending_action: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    renderChat();
+
+    fireEvent.change(input(), { target: { value: 'Primero' } });
+    send();
+    await screen.findByText('Hola, ¿en qué puedo ayudarte?');
+
+    fireEvent.change(input(), { target: { value: 'Segundo' } });
+    send();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+    const [, init] = fetchMock.mock.calls[1] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(JSON.parse(init.body as string)).toEqual({
+      threadId: 't1',
+      message: 'Segundo',
+    });
+  });
+
+  it('el primer envío no incluye threadId', async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            thread_id: 't1',
+            status: 'completed',
+            message: 'OK',
+            pending_action: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    renderChat();
+
+    fireEvent.change(input(), { target: { value: 'Hola' } });
+    send();
+    await screen.findByText('OK');
+
+    const [, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(JSON.parse(init.body as string)).toEqual({ message: 'Hola' });
   });
 });
