@@ -19,15 +19,21 @@ import PeopleIcon from '@mui/icons-material/People';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import SettingsIcon from '@mui/icons-material/Settings';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
 
 interface SidebarMenuProps {
   mobileOpen: boolean;
   setMobileOpen: Dispatch<SetStateAction<boolean>>;
+  onOpenAi: () => void;
 }
 
 const DRAWER_WIDTH = 250;
 
-export function SidebarMenu({ mobileOpen, setMobileOpen }: SidebarMenuProps) {
+export function SidebarMenu({
+  mobileOpen,
+  setMobileOpen,
+  onOpenAi,
+}: SidebarMenuProps) {
   const [academicOpen, setAcademicOpen] = useState(true);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -111,6 +117,17 @@ export function SidebarMenu({ mobileOpen, setMobileOpen }: SidebarMenuProps) {
           </ListItemIcon>
 
           <ListItemText primary="Configuración" />
+        </ListItemButton>
+
+        <Divider sx={{ my: 2 }} />
+
+        {/* ABRIR AI */}
+        <ListItemButton onClick={onOpenAi}>
+          <ListItemIcon>
+            <SmartToyIcon />
+          </ListItemIcon>
+
+          <ListItemText primary="Abrir AI" />
         </ListItemButton>
       </List>
     </Box>

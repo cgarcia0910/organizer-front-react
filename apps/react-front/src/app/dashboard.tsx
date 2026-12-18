@@ -4,6 +4,7 @@ import { Box, CssBaseline, Paper } from '@mui/material';
 
 import { LoginAppBar } from '../components/LoginAppBar';
 import { SidebarMenu } from '../components/SidebarMenu';
+import { AiSidePanel } from '../components/AiSidePanel';
 import { CoursesPage } from '@react-front/courses-crud-feature';
 import { TeachersPage } from '@react-front/teacher-crud-feature';
 import { Route, Routes, Navigate } from 'react-router-dom';
@@ -12,9 +13,10 @@ import { ProtectedRoute } from '@react-front/login-feature';
 export function Dashboard() {
   // const [academicOpen, setAcademicOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+    <Box sx={{ display: 'flex', height: '100vh' }}>
       <CssBaseline />
 
       {/* ================================= */}
@@ -27,40 +29,64 @@ export function Dashboard() {
       {/* MENÚ LATERAL */}
       {/* ================================= */}
 
-      <SidebarMenu mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
+      <SidebarMenu
+        mobileOpen={mobileOpen}
+        setMobileOpen={setMobileOpen}
+        onOpenAi={() => setAiOpen(true)}
+      />
 
       {/* ================================= */}
-      {/* CONTENIDO PRINCIPAL */}
+      {/* CONTENIDO PRINCIPAL + PANEL IA */}
       {/* ================================= */}
 
       <Box
-        component="main"
         sx={{
           flexGrow: 1,
           minWidth: 0,
-          p: { xs: 2, md: 4 },
-          mt: '64px',
-          bgcolor: '#F5F7FA',
-          minHeight: 'calc(100vh - 64px)',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
-        <Paper
-          elevation={0}
+        <Box
+          component="main"
           sx={{
-            p: 3,
-            borderRadius: 2,
-            border: '1px solid #E5E7EB',
-            minHeight: 250,
+            flex: 1,
+            minHeight: 0,
+            overflow: 'auto',
+            p: { xs: 2, md: 4 },
+            mt: '64px',
+            bgcolor: '#F5F7FA',
           }}
         >
-          <Routes>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/academic-offer/courses" element={<CoursesPage />} />
-              <Route path="/academic-offer/teachers" element={<TeachersPage />} />
-              <Route path="*" element={<Navigate to="/academic-offer/courses" replace />} />
-            </Route>
-          </Routes>
-        </Paper>
+          <Paper
+            elevation={0}
+            sx={{
+              p: 3,
+              borderRadius: 2,
+              border: '1px solid #E5E7EB',
+              minHeight: 250,
+            }}
+          >
+            <Routes>
+              <Route element={<ProtectedRoute />}>
+                <Route
+                  path="/academic-offer/courses"
+                  element={<CoursesPage />}
+                />
+                <Route
+                  path="/academic-offer/teachers"
+                  element={<TeachersPage />}
+                />
+                <Route
+                  path="*"
+                  element={<Navigate to="/academic-offer/courses" replace />}
+                />
+              </Route>
+            </Routes>
+          </Paper>
+        </Box>
+
+        <AiSidePanel open={aiOpen} onClose={() => setAiOpen(false)} />
       </Box>
     </Box>
   );
