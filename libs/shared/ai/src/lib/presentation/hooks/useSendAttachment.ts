@@ -15,7 +15,7 @@ export function useSendAttachment(threadId?: string, options?: ThreadOptions) {
     mutationFn: (file: File) => {
       const form = new FormData();
       form.append('file', file);
-      if (threadId) form.append('threadId', threadId);
+      if (threadId) form.append('thread_id', threadId);
       return postForm<ChatReplyDto, ReturnType<typeof toChatReply>>(
         '/ai/chat/upload',
         form,

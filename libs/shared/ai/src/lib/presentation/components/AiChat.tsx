@@ -4,11 +4,13 @@ import { Box } from '@mui/material';
 import { useIsMutating } from '@tanstack/react-query';
 
 import { useSendAttachment } from '../hooks/useSendAttachment';
+import { useSendConfirmation } from '../hooks/useSendConfirmation';
 import { AI_CHAT_MUTATION_KEY, useSendText } from '../hooks/useSendText';
-import { useThread } from '../hooks/useThread';
+import { useActiveThreadId, useThread } from '../hooks/useThread';
 import type { AiMessage } from '../../domain/entities/ai-message';
 import { AiAgentMessage } from './AiAgentMessage';
 import { AiAttachment, AiChatInput } from './AiChatInput';
+import { AiConfirmationMessage } from './AiConfirmationMessage';
 import { AiUserMessage } from './AiUserMessage';
 
 export type { AiMessage };
@@ -19,11 +21,14 @@ interface AiChatProps {
 
 export function AiChat({ threadId: initialThreadId }: AiChatProps) {
   // El hilo lo fija el servidor en la primera respuesta.
-  const [threadId, setThreadId] = useState(initialThreadId);
+  // El hilo activo está en la caché (useThread); el prop es solo el inicial.
+  const storedThreadId = useActiveThreadId();
+  const threadId = storedThreadId ?? initialThreadId;
   const { data: messages, addMessage, updateMessage } = useThread(threadId);
-  const threadOptions = { onThreadId: setThreadId };
-  const sendText = useSendText(threadId, threadOptions);
-  const sendAttachment = useSendAttachment(threadId, threadOptions);
+  const sendText = useSendText(threadId);
+  const sendAttachment = useSendAttachment(threadId);
+  const sendConfirmation = useSendConfirmation(threadId ?? '');
+  const [pendingDecision, setPendingDecision] = useState<string | null>(null);
 
   // Sin hilo, dos primeras peticiones podrían crear dos hilos: se espera a la
   // primera respuesta antes de enviar o subir otra cosa.
@@ -55,6 +60,25 @@ export function AiChat({ threadId: initialThreadId }: AiChatProps) {
       onSuccess: () => setDraft(''),
       onError: (err) => {
         updateMessage(localId, { failed: true });
+        setError(err.message);
+      },
+    });
+  };
+
+  const decide = (message: AiMessage, approved: boolean) => {
+    const confirmation = message.confirmation;
+    if (!confirmation || confirmation.resolved) return;
+    setError(null);
+    setPendingDecision(message.id);
+    sendConfirmation.mutate(approved, {
+      onSuccess: () => {
+        setPendingDecision(null);
+        updateMessage(message.id, {
+          confirmation: { ...confirmation, resolved: true },
+        });
+      },
+      onError: (err) => {
+        setPendingDecision(null);
         setError(err.message);
       },
     });
@@ -113,6 +137,15 @@ export function AiChat({ threadId: initialThreadId }: AiChatProps) {
               key={message.id}
               text={message.text}
               failed={message.failed}
+            />
+          ) : message.confirmation ? (
+            <AiConfirmationMessage
+              key={message.id}
+              actions={message.confirmation.actions}
+              resolved={message.confirmation.resolved}
+              pending={pendingDecision === message.id}
+              onAccept={() => decide(message, true)}
+              onCancel={() => decide(message, false)}
             />
           ) : (
             <AiAgentMessage key={message.id} text={message.text} />

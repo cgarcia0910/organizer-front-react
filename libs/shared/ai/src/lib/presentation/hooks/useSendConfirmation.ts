@@ -11,10 +11,11 @@ export function useSendConfirmation(threadId: string, options?: ThreadOptions) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (confirmation: string) =>
+    // approved: decisión del usuario sobre la acción pendiente.
+    mutationFn: (approved: boolean) =>
       postJson<ConfirmReplyDto, ReturnType<typeof toConfirmReply>>(
         '/ai/chat/confirm',
-        { threadId, confirmation },
+        { approved, thread_id: threadId },
         toConfirmReply,
       ),
     onSuccess: (reply) =>

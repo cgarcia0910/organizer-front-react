@@ -3,6 +3,21 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import type { AiMessage } from '../../domain/entities/ai-message';
 
+// Hilo activo: el primer thread_id que devuelve el servidor, sea de texto,
+// subida o confirmación. Lo comparten todos los endpoints.
+export const activeThreadKey = ['ai-active-thread'] as const;
+
+export function useActiveThreadId(): string | undefined {
+  const { data } = useQuery<string | undefined>({
+    queryKey: activeThreadKey,
+    queryFn: () => undefined,
+    enabled: false,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+  return data;
+}
+
 export const threadKey = (threadId?: string) =>
   ['ai-thread', threadId ?? 'new'] as const;
 
@@ -47,6 +62,12 @@ export function receiveReply(
       threadKey(reply.threadId),
       (previous = []) => appendUnique(previous, message),
     );
+  }
+
+  // Solo se guarda si no hay hilo activo: los siguientes envíos lo reutilizan.
+  if (queryClient.getQueryData<string>(activeThreadKey) === undefined) {
+    console.log(reply.threadId)
+    queryClient.setQueryData<string>(activeThreadKey, reply.threadId);
   }
 
   if (reply.threadId !== sentThreadId) {

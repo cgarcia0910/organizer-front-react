@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
-import { receiveReply, threadKey } from './useThread';
+import { activeThreadKey, receiveReply, threadKey } from './useThread';
 import type { AiMessage } from '../../domain/entities/ai-message';
 
 const msg = (id: string, text = id): AiMessage => ({
@@ -60,5 +60,24 @@ describe('receiveReply', () => {
     receiveReply(client, 't1', { threadId: 't1' });
 
     expect(client.getQueryData(threadKey('t1'))).toEqual([msg('a1')]);
+  });
+});
+
+describe('hilo activo', () => {
+  it('guarda el primer thread_id recibido si no hay hilo activo', () => {
+    const client = new QueryClient();
+
+    receiveReply(client, undefined, { threadId: 'up1', message: msg('a1') });
+
+    expect(client.getQueryData(activeThreadKey)).toBe('up1');
+  });
+
+  it('no sustituye un hilo activo ya guardado', () => {
+    const client = new QueryClient();
+    client.setQueryData(activeThreadKey, 't1');
+
+    receiveReply(client, 't1', { threadId: 't2', message: msg('a2') });
+
+    expect(client.getQueryData(activeThreadKey)).toBe('t1');
   });
 });

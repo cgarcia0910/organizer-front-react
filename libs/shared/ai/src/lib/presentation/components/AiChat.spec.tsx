@@ -216,3 +216,63 @@ describe('AiChat con hilo', () => {
     expect(JSON.parse(init.body as string)).toEqual({ message: 'Hola' });
   });
 });
+
+describe('AiChat confirmación', () => {
+  it('muestra la confirmación, envía "si" al aceptar y deshabilita los botones', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            thread_id: 't1',
+            status: 'awaiting_confirmation',
+            message: null,
+            pending_action: {
+              acciones: [
+                {
+                  herramienta: 'create_teachers',
+                  datos: {
+                    firstName: 'Barbara',
+                    lastName: 'Sanchez',
+                    email: '',
+                  },
+                },
+              ],
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ approved: true, thread_id: 't1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    renderChat();
+
+    fireEvent.change(input(), { target: { value: 'Crea a Barbara' } });
+    send();
+
+    const accept = await screen.findByRole('button', { name: 'Aceptar' });
+    expect(screen.getByText(/Barbara Sanchez/)).toBeTruthy();
+    fireEvent.click(accept);
+
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Aceptar' }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(true),
+    );
+    const [url, init] = fetchMock.mock.calls[1] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe('/ai/chat/confirm');
+    expect(JSON.parse(init.body as string)).toEqual({
+      approved: true,
+      thread_id: 't1',
+    });
+  });
+});

@@ -16,7 +16,7 @@ export function useSendText(threadId?: string, options?: ThreadOptions) {
     mutationFn: (message: string) =>
       postJson<ChatReplyDto, ReturnType<typeof toChatReply>>(
         '/ai/chat',
-        { threadId, message },
+        { thread_id: threadId, message },
         toChatReply,
       ),
     onSuccess: (reply) =>

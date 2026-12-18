@@ -12,7 +12,7 @@ export default defineConfig(() => ({
     host: 'localhost',
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8081',
         changeOrigin: true,
       },
       '/ai': {
@@ -21,7 +21,7 @@ export default defineConfig(() => ({
         rewrite: (path) => path.replace(/^\/ai/, ''),
       },
       '/resources': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8081',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/resources/, ''),
       },
@@ -32,7 +32,7 @@ export default defineConfig(() => ({
     host: 'localhost',
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8081',
         changeOrigin: true,
       },
       '/ai': {
@@ -41,7 +41,7 @@ export default defineConfig(() => ({
         rewrite: (path) => path.replace(/^\/ai/, ''),
       },
       '/resources': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8081',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/resources/, ''),
       },
