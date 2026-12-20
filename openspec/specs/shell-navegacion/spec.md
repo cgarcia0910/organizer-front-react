@@ -66,12 +66,12 @@ El sistema SHALL mostrar una barra superior fija con el nombre "Campus Admin", e
 
 ### Requirement: Menú lateral
 
-El sistema SHALL mostrar un menú lateral con las secciones "Dashboard", "Oferta académica" (con subelementos "Cursos" y "Profesores") y "Configuración". En escritorio (`md` o superior) el menú es permanente; en móvil es un cajón temporal que se cierra al seleccionar una opción. Los elementos "Cursos" y "Profesores" SHALL navegar a `/academic-offer/courses` y `/academic-offer/teachers` respectivamente. El elemento resaltado SHALL derivarse de la ruta actual.
+El sistema SHALL mostrar un menú lateral con las secciones "Dashboard", "Oferta académica" (con subelementos "Cursos" y "Profesores"), "Escenario de cálculo" y "Configuración". "Escenario de cálculo" SHALL estar al mismo nivel que "Dashboard" y "Oferta académica", sin subelementos, y SHALL navegar a `/calculation-scenarios`. En escritorio (`md` o superior) el menú es permanente; en móvil es un cajón temporal que se cierra al seleccionar una opción. Los elementos "Cursos" y "Profesores" SHALL navegar a `/academic-offer/courses` y `/academic-offer/teachers` respectivamente. El elemento resaltado SHALL derivarse de la ruta actual.
 
 #### Scenario: Secciones visibles
 
 - **WHEN** el dashboard está renderizado
-- **THEN** el menú muestra Dashboard, Oferta académica (desplegado por defecto), Cursos, Profesores y Configuración
+- **THEN** el menú muestra Dashboard, Oferta académica (desplegado por defecto), Cursos, Profesores, Escenario de cálculo y Configuración
 
 #### Scenario: Navegación a Cursos
 
@@ -86,6 +86,19 @@ El sistema SHALL mostrar un menú lateral con las secciones "Dashboard", "Oferta
 - **THEN** la URL cambia a `/academic-offer/teachers`
 - **AND** se renderiza `TeachersPage` en el área principal
 - **AND** "Profesores" queda resaltado
+
+#### Scenario: Navegación a Escenario de cálculo
+
+- **WHEN** el usuario selecciona "Escenario de cálculo"
+- **THEN** la URL cambia a `/calculation-scenarios`
+- **AND** se renderiza el listado de escenarios en el área principal
+- **AND** "Escenario de cálculo" queda resaltado
+
+#### Scenario: Resaltado en el detalle de escenario
+
+- **WHEN** el usuario está en `/calculation-scenarios/{id}`
+- **THEN** "Escenario de cálculo" aparece resaltado
+- **AND** "Cursos" y "Profesores" no aparecen resaltados
 
 #### Scenario: Selección según la URL al cargar
 
