@@ -20,6 +20,9 @@
     },
     {
       "path": "./libs/shared/ai"
+    },
+    {
+      "path": "./libs/academic-offer/calculation-scenario-feature"
     }
   ]
 }

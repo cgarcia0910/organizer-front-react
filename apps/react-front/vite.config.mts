@@ -25,6 +25,11 @@ export default defineConfig(() => ({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/resources/, ''),
       },
+      '/calculation-scenario/v1': {
+        target: 'http://localhost:8081',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/calculation-scenario\/v1/, ''),
+      },
     },
   },
   preview: {
@@ -44,6 +49,11 @@ export default defineConfig(() => ({
         target: 'http://localhost:8081',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/resources/, ''),
+      },
+      '/calculation-scenario/v1': {
+        target: 'http://localhost:8081',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/calculation-scenario\/v1/, ''),
       },
     },
   },
