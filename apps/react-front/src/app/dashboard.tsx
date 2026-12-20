@@ -7,6 +7,10 @@ import { SidebarMenu } from '../components/SidebarMenu';
 import { AiSidePanel } from '../components/AiSidePanel';
 import { CoursesPage } from '@react-front/courses-crud-feature';
 import { TeachersPage } from '@react-front/teacher-crud-feature';
+import {
+  CalculationScenariosPage,
+  CalculationScenarioDetailPage,
+} from '@react-front/calculation-scenario-feature';
 import { Route, Routes, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from '@react-front/login-feature';
 
@@ -76,6 +80,14 @@ export function Dashboard() {
                 <Route
                   path="/academic-offer/teachers"
                   element={<TeachersPage />}
+                />
+                <Route
+                  path="/calculation-scenarios"
+                  element={<CalculationScenariosPage />}
+                />
+                <Route
+                  path="/calculation-scenarios/:scenarioId"
+                  element={<CalculationScenarioDetailPage />}
                 />
                 <Route
                   path="*"

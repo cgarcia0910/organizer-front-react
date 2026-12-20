@@ -20,6 +20,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import SettingsIcon from '@mui/icons-material/Settings';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
+import CalculateIcon from '@mui/icons-material/Calculate';
 
 interface SidebarMenuProps {
   mobileOpen: boolean;
@@ -40,6 +41,7 @@ export function SidebarMenu({
 
   const isCourses = pathname.startsWith('/academic-offer/courses');
   const isTeachers = pathname.startsWith('/academic-offer/teachers');
+  const isCalculationScenarios = pathname.startsWith('/calculation-scenarios');
 
   // Navegar a una ruta y cerrar el menú móvil
   const handleNavigation = (path: string) => {
@@ -107,6 +109,18 @@ export function SidebarMenu({
             </ListItemButton>
           </List>
         </Collapse>
+
+        {/* ESCENARIO DE CÁLCULO */}
+        <ListItemButton
+          selected={isCalculationScenarios}
+          onClick={() => handleNavigation('/calculation-scenarios')}
+        >
+          <ListItemIcon>
+            <CalculateIcon />
+          </ListItemIcon>
+
+          <ListItemText primary="Escenario de cálculo" />
+        </ListItemButton>
 
         <Divider sx={{ my: 2 }} />
 

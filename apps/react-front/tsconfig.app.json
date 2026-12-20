@@ -38,6 +38,9 @@
       "path": "../../libs/shared/ai/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/academic-offer/calculation-scenario-feature/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/academic-offer/teacher-crud-feature/tsconfig.lib.json"
     },
     {
