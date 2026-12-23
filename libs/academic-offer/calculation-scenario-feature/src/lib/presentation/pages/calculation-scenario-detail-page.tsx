@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { Alert, Box, Breadcrumbs, Link, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { ScenarioGroupsTab } from '../components/ScenarioGroupsTab';
+import { ScenarioRulesTab } from '../components/ScenarioRulesTab';
 import { useScenarios } from '../hooks/data-access/useScenarioQueries';
 
-type DetailTab = 'groups';
+type DetailTab = 'groups' | 'rules';
 
 export function CalculationScenarioDetailPage() {
   const { scenarioId = '' } = useParams();
@@ -50,9 +51,11 @@ export function CalculationScenarioDetailPage() {
 
           <Tabs value={tab} onChange={(_, value: DetailTab) => setTab(value)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
             <Tab label="Grupos" value="groups" />
+            <Tab label="Reglas" value="rules" />
           </Tabs>
 
           {tab === 'groups' && <ScenarioGroupsTab scenarioId={scenario.id} />}
+          {tab === 'rules' && <ScenarioRulesTab scenarioId={scenario.id} />}
         </>
       )}
     </Box>
