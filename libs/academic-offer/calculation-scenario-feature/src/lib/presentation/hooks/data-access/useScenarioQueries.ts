@@ -1,13 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCourseSubjects, type SubjectWithId } from '@react-front/courses-crud-feature';
-import type { CreateScenarioGroupRequest } from '@cgarcia0910/api-calculation-scenario';
+import type {
+  CreateScenarioGroupRequest,
+  CreateScenarioRuleRequest,
+} from '@cgarcia0910/api-calculation-scenario';
 import {
   createScenario,
   createScenarioGroup,
+  createScenarioRule,
   getCourseOptions,
+  getRules,
   getScenarioGroups,
+  getScenarioRules,
   getScenarios,
   getSubjectTeachers,
+  getTeacherOptions,
 } from '../../../application/use-cases/scenario-use-cases';
 import type { CreateScenarioInput } from '../../../domain/entities/scenario';
 
@@ -67,5 +74,39 @@ export function useSubjectTeachers(courseId: string, subjectId: string) {
     queryKey: ['subject-teachers', courseId, subjectId],
     queryFn: () => getSubjectTeachers(courseId, subjectId),
     enabled: !!courseId && !!subjectId,
+  });
+}
+
+export function useRules(enabled = true) {
+  return useQuery({
+    queryKey: ['rules'],
+    queryFn: getRules,
+    enabled,
+  });
+}
+
+export function useScenarioRules(scenarioId: string) {
+  return useQuery({
+    queryKey: ['scenario-rules', scenarioId],
+    queryFn: () => getScenarioRules(scenarioId),
+    enabled: !!scenarioId,
+  });
+}
+
+export function useCreateScenarioRule(scenarioId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateScenarioRuleRequest) => createScenarioRule(scenarioId, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['scenario-rules', scenarioId] });
+    },
+  });
+}
+
+export function useTeacherOptions(enabled = true) {
+  return useQuery({
+    queryKey: ['teacher-options'],
+    queryFn: getTeacherOptions,
+    enabled,
   });
 }
