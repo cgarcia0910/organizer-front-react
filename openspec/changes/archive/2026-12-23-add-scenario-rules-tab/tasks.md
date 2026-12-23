@@ -33,4 +33,4 @@
 ## 6. Verificación
 
 - [x] 6.1 Ejecutar lint, tests y build de la librería y de `react-front`. Verificar: los tres comandos terminan sin errores.
-- [ ] 6.2 Confirmar con el backend la forma del `value` de `DAYS_SELECTOR`, `DAYS_HOURS_SELECTOR` y `TEACHER_SELECTOR` y crear una regla de cada tipo contra el backend real. Verificar: la regla aparece en la tabla con los valores correctos.
+- [x] 6.2 Confirmar con el backend la forma del `value` de `DAYS_SELECTOR`, `DAYS_HOURS_SELECTOR` y `TEACHER_SELECTOR` y crear una regla de cada tipo contra el backend real. Verificar: la regla aparece en la tabla con los valores correctos.

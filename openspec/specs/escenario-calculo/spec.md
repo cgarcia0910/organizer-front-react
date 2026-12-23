@@ -88,12 +88,17 @@ El sistema SHALL mostrar en la página de detalle un breadcrumb con la forma `Es
 
 ### Requirement: Pestañas del detalle
 
-El sistema SHALL mostrar en el detalle un grupo de pestañas. En esta versión la única pestaña es "Grupos", y es la pestaña activa por defecto.
+El sistema SHALL mostrar en el detalle un grupo de pestañas con "Grupos" y "Reglas". "Grupos" es la pestaña activa por defecto.
 
 #### Scenario: Pestaña por defecto
 
 - **WHEN** el usuario abre el detalle de un escenario
 - **THEN** la pestaña "Grupos" aparece seleccionada y se muestra su contenido
+
+#### Scenario: Cambiar a Reglas
+
+- **WHEN** el usuario pulsa la pestaña "Reglas"
+- **THEN** la pestaña "Reglas" aparece seleccionada y se muestra su contenido
 
 ### Requirement: Listado de grupos de un escenario
 
